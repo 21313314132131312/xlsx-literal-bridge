@@ -1,4 +1,15 @@
-# XLSX Literal Bridge | XLSX 字面桥
+# XLSX Literal Bridge — Keep IDs exact, verify the handoff / AI 表格保真与复验
+
+**Catch silent changes in a text-only XLSX → CSV handoff.** The bundled [XLSX Literal Audit Agent Skill](./skills/xlsx-literal-audit/SKILL.md) replays an explicitly approved conversion using pinned source workbooks and a mapping plan. It rejects altered, incomplete or extra outputs, including a CSV whose altered checksum was written back into its own manifest. It is a companion to spreadsheet and AI workflows, not a replacement for Excel, pandas, or openpyxl.
+
+```text
+Synthetic output changed: 0001 → 1
+Candidate manifest hash updated too
+Internal manifest check: ACCEPT
+Source + plan replay:   DIFFERENT (2 files)
+```
+
+The replay is deliberately limited to the same bundled bridge version, text-only amounts, and default limits. It verifies reproducibility, **not** independent extraction accuracy or accounting correctness.
 
 A local command-line companion for exact CSV reconciliation, accepting two explicitly mapped, simple transitional XLSX files and producing exact UTF-8 CSV plus a provenance manifest. It preserves true stored text (leading zeroes, whitespace, Unicode) rather than guessing displayed values. It does not reconcile, execute formulas, or support arbitrary Excel workbooks. Python 3.10+ standard library, tested Linux/Python 3.12; Windows, Office/WPS, macOS and real customer files unverified.
 
@@ -26,3 +37,46 @@ Evidence: independent synthetic CLI 102/102, 4,028 cells; four real Linux runtim
 5. Export the service XLSX (Differences / Review / Scope) or full JSON. The XLSX stores values as text, not formulas. Cross-reference its CSV physical start line with `row_map.csv_start_line` in the manifest to find the original `xlsx_row`: quoted newlines mean CSV physical lines and workbook rows may differ. Do not publish source files, manifest, or reports containing sensitive data.
 
 End-to-end evidence: previously downloaded exact public files, fresh Linux CLI run, and actual HTML embedded JS with a Node DOM/event substitute and captured Blob outputs. Independent synthetic oracle matched 13/13 checks, including the line mapping; three service workbook sheets had zero formula cells. Not a verified real two-file browser upload or real customer trial.
+
+## Agent Skill: reproducible output verification / 智能体交付复验
+
+On the fictional examples only, after running the conversion above:
+
+```sh
+sha256sum samples/left-text.xlsx samples/right-text.xlsx samples/audit-plan.json
+```
+
+Retain these three SHA-256 values and approved source basenames outside the output directory. Substitute each independently retained value for the matching placeholder:
+
+```sh
+python3 -B skills/xlsx-literal-audit/scripts/audit.py \
+  --left samples/left-text.xlsx --right samples/right-text.xlsx \
+  --candidate my-new-output --plan samples/audit-plan.json \
+  --left-sha256 LEFT_PIN --right-sha256 RIGHT_PIN --plan-sha256 PLAN_PIN
+```
+
+Expected: `{"status":"PASS","matched":4,"different":0,"missing":0,"extra":0}`. The reviewer, not the candidate output, must authorize paths, mapping, source pins, currency and unit. Exit 1 means differences; exit 2 means refused, not verified. The read-only verifier reports counts/status and uses temporary local copies. Read the [skill contract](./skills/xlsx-literal-audit/SKILL.md) for limits and privacy boundaries. Requires Linux / Python 3.10+; tested on Linux / Python 3.12. Native agent installation and other platforms not tested.
+
+### Actual comparisons / 实际对照，而不是宣传
+
+A [reported Qwen-Agent issue](https://github.com/QwenLM/Qwen-Agent/issues/1135) described leading-zero identifiers lost during Excel-to-Markdown processing. We reproduced the default pandas **read** behavior with original synthetic inputs. [Anthropic's XLSX skill](https://github.com/anthropics/skills/blob/main/skills/xlsx/SKILL.md) covers broad spreadsheet work; [pandas documents explicit dtype and missing-value controls](https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html). [Microsoft MarkItDown](https://github.com/microsoft/markitdown) is a general document conversion tool, not our narrow replay test.
+
+| Same synthetic typed-cell reading contract (18 checks) | Correct |
+| --- | ---: |
+| pandas 2.2.3 defaults | 12/18 |
+| pandas 2.2.3 dtype=object, keep_default_na=False | 16/18 |
+| openpyxl 3.1.5, formula mode | 18/18 |
+
+Run `python3 -B tests/compare-readers.py` if those libraries are already available. This is a local reader comparison, not a full Qwen-Agent, MarkItDown, or Anthropic agent benchmark. Existing libraries can preserve the text with appropriate configuration; our addition is a bounded output check, not a more accurate general reader.
+
+```sh
+python3 -B tests/compare-replay.py
+```
+
+| Eight synthetic handoff decisions | Correct |
+| --- | ---: |
+| Candidate manifest self-consistency recipe (source hashes, CSV hashes/lengths, expected file set and marker) | 6/8 |
+| Independently pinned hashes of all four original outputs | 8/8 |
+| Pinned source + plan replay | 8/8 |
+
+The weaker recipe accepts both a modified CSV with updated checksum and a misleading source-row claim. External output hashes work equally well here **when trusted output bytes already exist**; replay needs the approved source and plan instead. No universal competitor superiority or security guarantee. These are synthetic tests, not customer adoption. An independent synthetic review passed all 26 accept/reject decisions and read-only/privacy checks. Strict exit classification matched 25/26 predeclared expectations: the extra empty directory was safely refused as ERROR instead of DIFFERENT, as documented in the final contract.

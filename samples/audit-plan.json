@@ -1,0 +1,1 @@
+{"left":{"sheet":"明细 L","range":"B3:F10","keys":["B","C"],"amount":"D"},"right":{"sheet":"核对R","range":"A1:E7","keys":["C","B"],"amount":"A"},"currency":"CNY","basis":"same basis yuan stored lexeme","ack_authorized_deidentified":true,"ack_same_basis_major_unit":true}

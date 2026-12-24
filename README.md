@@ -11,6 +11,18 @@ Source + plan replay:   DIFFERENT (2 files)
 
 The replay is deliberately limited to the same bundled bridge version, text-only amounts, and default limits. It verifies reproducibility, **not** independent extraction accuracy or accounting correctness.
 
+## Try it in one command / 一键体验
+
+Download this repository (Code → Download ZIP), extract it, and run from the extracted folder on Linux with Python 3.10+ (standard library only):
+
+```sh
+python3 -B tests/demo.py
+```
+
+The bundled fictional XLSX files and mapping plan are pinned. The demo creates temporary outputs, verifies all four unchanged files, then changes one fictional leading-zero identifier and refreshes the candidate manifest checksum. Replay still rejects the changed CSV and manifest (2/2 demo checks pass). It reports only counts and deletes its temporary outputs. No real workbook, API key, account, package installation, or upload is needed.
+
+Do not open or paste generated CSV into Excel/WPS or formula-enabled environments. This demonstrates byte-for-byte replay, not independent extraction or accounting accuracy. Windows/macOS, Office/WPS, native agent installation and real users are not verified.
+
 A local command-line companion for exact CSV reconciliation, accepting two explicitly mapped, simple transitional XLSX files and producing exact UTF-8 CSV plus a provenance manifest. It preserves true stored text (leading zeroes, whitespace, Unicode) rather than guessing displayed values. It does not reconcile, execute formulas, or support arbitrary Excel workbooks. Python 3.10+ standard library, tested Linux/Python 3.12; Windows, Office/WPS, macOS and real customer files unverified.
 
 Download this repository (Code → Download ZIP and extract), or keep the [script](./xlsx_bridge.py) and two [synthetic examples](./samples) together. Try the synthetic examples with a new output directory:

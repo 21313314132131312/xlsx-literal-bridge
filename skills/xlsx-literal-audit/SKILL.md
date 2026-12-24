@@ -13,7 +13,7 @@ Use Linux, Python 3.10+ standard library, local static authorized deidentified d
    ```
    Set acknowledgments only on actual authorization. Keys are ordered exact column letters; one or two, matching count on both sides. This gate supports only the bundled bridge default limits and text_only (stored plain text amounts). It rejects numeric mode or custom plan fields.
 2. The reviewer independently computes and retains exact SHA-256 pins outside the candidate directory, e.g. `sha256sum LEFT.xlsx RIGHT.xlsx PLAN.json`. Never regenerate trusted pins from an unapproved candidate. The external reviewer must fix the exact source basenames separately and verify them when running the audit; the SHA-256 pins verify file bytes, not names. Keep basenames unchanged because the bridge includes source names in its output.
-3. Run from this skill directory:
+3. Run from this skill directory. Use absolute paths for the two workbooks, plan and candidate directory if they are outside it. Paths containing `..` are rejected with exit 2, not an audit result. Keep the externally approved paths, basenames and pins unchanged:
    ```sh
    python3 -B scripts/audit.py --left LEFT.xlsx --right RIGHT.xlsx --candidate OUTPUT_DIR --plan PLAN.json --left-sha256 LEFT_PIN --right-sha256 RIGHT_PIN --plan-sha256 PLAN_PIN
    ```

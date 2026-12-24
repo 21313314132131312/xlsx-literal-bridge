@@ -58,7 +58,7 @@ On the fictional examples only, after running the conversion above:
 sha256sum samples/left-text.xlsx samples/right-text.xlsx samples/audit-plan.json
 ```
 
-Retain these three SHA-256 values and approved source basenames outside the output directory. Substitute each independently retained value for the matching placeholder:
+Retain these three SHA-256 values and approved source basenames outside the output directory. Substitute each independently retained value for the matching placeholder: If those authorized inputs or candidate outputs are outside the directory from which you run the command, use absolute paths; `../` paths are refused with exit 2. Do not move or alter approved artifacts to bypass path checks.
 
 ```sh
 python3 -B skills/xlsx-literal-audit/scripts/audit.py \

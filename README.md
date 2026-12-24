@@ -91,4 +91,16 @@ python3 -B tests/compare-replay.py
 | Independently pinned hashes of all four original outputs | 8/8 |
 | Pinned source + plan replay | 8/8 |
 
+### Real failure mode: literal text mistaken for missing data / 字面文本误判为空
+
+A [MarkItDown user report](https://github.com/microsoft/markitdown/issues/2498) describes strings such as NA and NULL collapsing to missing values. A [separate report](https://github.com/microsoft/markitdown/issues/2728) concerns actual Excel error-typed cells. These are reported issues, not whole-product tests.
+
+```sh
+python3 -B tests/compare-literal-na.py
+```
+
+Tested on Linux with Python 3.12, pandas 2.2.3 and openpyxl 3.1.5 already available. The test makes temporary modified copies of the original pinned fictional workbooks: NA, explicit empty text (exported as blank), and NULL are three expected values. With `dtype=object` alone, pandas' default missing-value recognition treats all three as missing; adding `keep_default_na=False` preserves all 3/3, as does the bridge. This does not distinguish all missing versus empty Excel cell structures.
+
+The pinned replay accepts the original four-file handoff and rejects both single-token changes (NA to blank or NULL to blank) even when the candidate's CSV checksum and length are refreshed: 3/3 synthetic audit decisions. A separate copy containing a true typed Excel error is refused with TYPE/exit 2 and no completion marker. This is deliberate: actual error-typed cells and formulas are outside the bridge's text-only contract. The test never edits the original samples, does not run MarkItDown or a complete AI agent, and is not evidence of accounting correctness or a general conversion advantage.
+
 The weaker recipe accepts both a modified CSV with updated checksum and a misleading source-row claim. External output hashes work equally well here **when trusted output bytes already exist**; replay needs the approved source and plan instead. No universal competitor superiority or security guarantee. These are synthetic tests, not customer adoption. An independent synthetic review passed all 26 accept/reject decisions and read-only/privacy checks. Strict exit classification matched 25/26 predeclared expectations: the extra empty directory was safely refused as ERROR instead of DIFFERENT, as documented in the final contract.
